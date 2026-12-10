@@ -19,8 +19,6 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool rolesEnabled = true;
   bool remoteAccessEnabled = true;
-  double _headerScrollOffset = 0;
-
   static const _pageBg = Color(0xFFF3F4F6);
   static const _cardRadius = 26.0;
   static const _pageHorizontalPad = 16.0;
@@ -54,13 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               Positioned.fill(
-                child: listenInnerScreenScroll(
-                  onScrollOffset: (px) => updateInnerScreenHeaderScrollOffset(
-                    current: _headerScrollOffset,
-                    next: px,
-                    apply: () => setState(() => _headerScrollOffset = px),
-                  ),
-                  child: SingleChildScrollView(
+                child: SingleChildScrollView(
                   padding: EdgeInsets.only(
                     top: scrollTopPadding,
                     bottom: 8.h,
@@ -318,55 +310,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                ),
               ),
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                child: LiquidGlassInnerScreenHeader(
-                  backgroundColor: screenBg,
-                  scrollOffset: _headerScrollOffset,
-                  padding: EdgeInsets.fromLTRB(
-                    15.w,
-                    topInset + 10.h,
-                    15.w,
-                    8.h,
-                  ),
-                  child: SizedBox(
-                    height: 40.h,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        GlobalCircleIconBtn(
-                          color: Color(0xFFFFFFFF),
-                          child: Image.asset(
-                            'assets/aro.png',
-                            width: 16.w,
-                            height: 16.h,
+                child: LiquidGlass(
+                  linearFade: true,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      15.w,
+                      topInset + 10.h,
+                      15.w,
+                      16.h,
+                    ),
+                    child: SizedBox(
+                      height: 40.h,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          GlobalCircleIconBtn(
+                            child: Image.asset(
+                              'assets/aro.png',
+                              width: 16.w,
+                              height: 16.h,
+                            ),
+                            onTap: () => Navigator.maybePop(context),
                           ),
-                          onTap: () => Navigator.maybePop(context),
-                        ),
-                        Text(
-                          'Profile',
-                          style: TextStyle(
-                            fontSize: 22.sp,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF111827),
-                            fontFamily: 'Inter',
+                          Text(
+                            'Profile',
+                            style: TextStyle(
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF111827),
+                              fontFamily: 'Inter',
+                            ),
                           ),
-                        ),
-                        GlobalCircleIconBtn(
-                          color: Color(0xFFFFFFFF),
-                          child: Image.asset(
-                            'assets/image 89 (1).png',
-                            width: 22.w,
-                            height: 22.w,
-                            fit: BoxFit.contain,
+                          GlobalCircleIconBtn(
+                            child: Image.asset(
+                              'assets/image 89 (1).png',
+                              width: 22.w,
+                              height: 22.w,
+                              fit: BoxFit.contain,
+                            ),
+                            onTap: () {},
                           ),
-                          onTap: () {},
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

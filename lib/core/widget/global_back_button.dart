@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:workpleis/core/widget/liquid_glass.dart';
 import 'package:workpleis/core/widget/pressable_circle_surface.dart';
 
 class GlobalCircleIconBtn extends StatelessWidget {
@@ -23,8 +24,9 @@ class GlobalCircleIconBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double side = 36.w;
-    final Widget face =
-        child ?? Icon(icon, size: 23.sp, color: const Color(0xFF111827));
+    final Color iconColor = LiquidGlass.chromeIconColor(context);
+    final Widget face = child ??
+        Icon(icon, size: 23.sp, color: iconColor);
     final bool useGlass = useLiquidGlass &&
         (color == null ||
             color == Colors.white ||

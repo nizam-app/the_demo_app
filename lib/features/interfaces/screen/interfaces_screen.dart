@@ -103,7 +103,6 @@ class _InterfacesScreenState extends State<InterfacesScreen> {
 
   /// Bottom nav: Settings (4) is selected when this screen is opened from Settings.
   int _selectedNavIndex = 4;
-  double _headerScrollOffset = 0;
 
   void _onNavItemTapped(int index) {
     const routes = [
@@ -161,8 +160,14 @@ class _InterfacesScreenState extends State<InterfacesScreen> {
   Widget build(BuildContext context) {
     final topInset = MediaQuery.viewPaddingOf(context).top;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    final headerChrome = 56.h;
-    final scrollTopPadding = topInset + headerChrome + 10.h;
+    final double headerRowHeight = 32.h;
+    final double fixedChromeBottomPad = 12.h;
+    final double stickySubtitleHeight = 16.h + 24.h + 16.h;
+    final scrollTopPadding = topInset +
+        10.h +
+        headerRowHeight +
+        stickySubtitleHeight +
+        fixedChromeBottomPad;
     final scrollBottomPad = 92.h + bottomInset + 10.h;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -191,13 +196,7 @@ class _InterfacesScreenState extends State<InterfacesScreen> {
                 ),
               ),
               Positioned.fill(
-                child: listenInnerScreenScroll(
-                  onScrollOffset: (px) => updateInnerScreenHeaderScrollOffset(
-                    current: _headerScrollOffset,
-                    next: px,
-                    apply: () => setState(() => _headerScrollOffset = px),
-                  ),
-                  child: SingleChildScrollView(
+                child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
                     20.w,
                     scrollTopPadding,
@@ -207,16 +206,6 @@ class _InterfacesScreenState extends State<InterfacesScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Manage interfaces',
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w600,
-                          color: _textDark,
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
                       for (int i = 0; i < _items.length; i++) ...[
                         if (i > 0) SizedBox(height: 14.h),
                         _InterfaceCard(
@@ -253,25 +242,45 @@ class _InterfacesScreenState extends State<InterfacesScreen> {
                     ],
                   ),
                 ),
-                ),
               ),
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                child: LiquidGlassInnerScreenHeader(
-                  backgroundColor: _bg,
-                  scrollOffset: _headerScrollOffset,
-                  padding: EdgeInsets.fromLTRB(
-                    15.w,
-                    topInset + 10.h,
-                    15.w,
-                    8.h,
-                  ),
-                  child: SizedBox(
-                    height: 32.h,
-                    child: _TopBar(
-                      onBack: () => Navigator.maybePop(context),
+                child: LiquidGlass(
+                  linearFade: true,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      15.w,
+                      topInset + 10.h,
+                      15.w,
+                      fixedChromeBottomPad,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          height: headerRowHeight,
+                          child: _TopBar(
+                            onBack: () => Navigator.maybePop(context),
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+                        Padding(
+                          padding: EdgeInsets.only(left: 5.w),
+                          child: Text(
+                            'Manage interfaces',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.w600,
+                              color: _textDark,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+                      ],
                     ),
                   ),
                 ),

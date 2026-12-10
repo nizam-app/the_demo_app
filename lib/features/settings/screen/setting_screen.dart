@@ -68,7 +68,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     14.w,
                     scrollTopPadding,
                     14.w,
-                    28.h + bottomInset,
+                    28.h + bottomInset, 
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

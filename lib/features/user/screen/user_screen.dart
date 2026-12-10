@@ -43,13 +43,18 @@ class UsersScreen extends StatefulWidget {
 }
 
 class _UsersScreenState extends State<UsersScreen> {
-  double _headerScrollOffset = 0;
-
   @override
   Widget build(BuildContext context) {
-    final headerBarHeight = 56.h;
     final topInset = MediaQuery.viewPaddingOf(context).top;
-    final scrollTopPadding = topInset + headerBarHeight + 16.h;
+    final double headerRowHeight = 44.h;
+    final double fixedChromeBottomPad = 10.h;
+    final double stickySearchHeight = 46.h;
+    final scrollTopPadding = topInset +
+        10.h +
+        headerRowHeight +
+        fixedChromeBottomPad +
+        stickySearchHeight +
+        22.h;
     return Scaffold(
       backgroundColor: UsersScreen._bg,
       //backgroundColor: Colors.white,
@@ -60,31 +65,17 @@ class _UsersScreenState extends State<UsersScreen> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Column(
-              children: [
-                
-                Expanded(
-                  child: listenInnerScreenScroll(
-                    onScrollOffset: (px) => updateInnerScreenHeaderScrollOffset(
-                      current: _headerScrollOffset,
-                      next: px,
-                      apply: () => setState(() => _headerScrollOffset = px),
-                    ),
-                    child: SingleChildScrollView(
-                    padding: EdgeInsets.only(
-                      left: 15.w,
-                      right: 15.w,
-                      top: scrollTopPadding,
-                      bottom: 500.h,
-                    ),
-
-                    child:
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const _SearchBar(),
-                          SizedBox(height: 22.h),
-                          const _SectionTitle('Local users'),
+            SingleChildScrollView(
+              padding: EdgeInsets.only(
+                left: 15.w,
+                right: 15.w,
+                top: scrollTopPadding,
+                bottom: 500.h,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _SectionTitle('Local users'),
                           SizedBox(height: 12.h),
                           _UserCardSingle(
                             data: _UserRowData(
@@ -150,29 +141,31 @@ class _UsersScreenState extends State<UsersScreen> {
                               ],
                             ),
                           ),
-
-
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
             Positioned(
               top: 0,
               left: 0,
               right: 0,
-              child: LiquidGlassInnerScreenHeader(
-                backgroundColor: UsersScreen._bg,
-                scrollOffset: _headerScrollOffset,
-                padding: EdgeInsets.fromLTRB(
-                  15.w,
-                  topInset + 10.h,
-                  15.w,
-                  10.h,
+              child: LiquidGlass(
+                linearFade: true,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    15.w,
+                    topInset + 10.h,
+                    15.w,
+                    fixedChromeBottomPad,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _TopBar(),
+                      const _SearchBar(),
+                    ],
+                  ),
                 ),
-                child: const _TopBar(),
               ),
             ),
           ],
@@ -193,10 +186,9 @@ class _TopBar extends StatelessWidget {
       children: [
         GlobalCircleIconBtn(
           child: Image.asset('assets/aro.png', width: 16.w, height: 16.h),
-          onTap: (){
+          onTap: () {
             Navigator.maybePop(context);
           },
-          color: const Color(0xFFFFFFFF),
         ),
         Expanded(
           child: Center(

@@ -45,6 +45,7 @@ class _PressableCircleSurfaceState extends State<PressableCircleSurface> {
 
   @override
   Widget build(BuildContext context) {
+    final Brightness brightness = Theme.of(context).brightness;
     final bool glass = widget.useLiquidGlass && !widget.idleTransparent;
     final bool highlight = widget.marked || _pressed;
     final Widget circle;
@@ -52,15 +53,18 @@ class _PressableCircleSurfaceState extends State<PressableCircleSurface> {
       circle = Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          boxShadow: LiquidGlass.floatingPillShadow(),
+          boxShadow: LiquidGlass.floatingPillShadow(brightness: brightness),
         ),
         child: LiquidGlass.blurred(
           borderRadius: BorderRadius.circular(widget.side / 2),
-          sigma: 20,
+          sigma: LiquidGlass.circleButtonBlurSigma,
           child: Container(
             width: widget.side,
             height: widget.side,
-            decoration: LiquidGlass.circleButtonDecoration(pressed: highlight),
+            decoration: LiquidGlass.circleButtonDecoration(
+              pressed: highlight,
+              brightness: brightness,
+            ),
             alignment: Alignment.center,
             child: widget.child,
           ),
@@ -152,12 +156,16 @@ class LiquidGlassCloseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double side = size ?? 30;
+    final Color resolvedIcon =
+        iconColor == const Color(0xFF111827)
+            ? LiquidGlass.chromeIconColor(context)
+            : iconColor;
     return PressableCircleSurface(
       side: side,
       useLiquidGlass: true,
       enableHaptic: false,
       onTap: onPressed,
-      child: Icon(Icons.close_rounded, size: side * 0.67, color: iconColor),
+      child: Icon(Icons.close_rounded, size: side * 0.67, color: resolvedIcon),
     );
   }
 }

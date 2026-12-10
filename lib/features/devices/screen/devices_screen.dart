@@ -113,9 +113,14 @@ class _DevicesScreenState extends State<DevicesScreen> {
     const bg = Colors.white;
     final topInset = MediaQuery.viewPaddingOf(context).top;
     final headerRowHeight = 36.w;
-    // Match dashboard: content starts under the same chrome height.
-    final headerChrome = 56.h;
-    final scrollTopPadding = topInset + headerChrome + 10.h;
+    final double fixedChromeBottomPad = 12.h;
+    final double stickySearchFiltersHeight =
+        20.h + 46.h + 10.h + 40.h + 12.h;
+    final scrollTopPadding = topInset +
+        10.h +
+        headerRowHeight +
+        stickySearchFiltersHeight +
+        fixedChromeBottomPad;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     // Shell uses CustomBottomNavBar with extendBody — content draws under the 72px
     // track; keep the same bottom inset when this screen shows BottomNavBarWidget.
@@ -220,57 +225,6 @@ class _DevicesScreenState extends State<DevicesScreen> {
                     //     ),
                     //   ),
                     // ),
-
-                    // -------- Search ----------
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),
-                      child: _SearchBar(),
-                    ),
-
-                    SizedBox(height: 10.h),
-
-                    // -------- Filter chips ----------
-                    SizedBox(
-                      height: 40.h,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 14.w),
-                        children: [
-                          _FilterChipPill(
-                            label: 'All',
-                            selected: _selectedFilter == 'All',
-                            onTap: () => setState(() => _selectedFilter = 'All'),
-                          ),
-                          SizedBox(width: 10),
-                          _FilterChipPill(
-                            label: 'Favorites',
-                            selected: _selectedFilter == 'Favorites',
-                            onTap: () =>
-                                setState(() => _selectedFilter = 'Favorites'),
-                          ),
-                          SizedBox(width: 10),
-                          _FilterChipPill(
-                            label: 'Smart',
-                            selected: _selectedFilter == 'Smart',
-                            onTap: () => setState(() => _selectedFilter = 'Smart'),
-                          ),
-                          SizedBox(width: 10),
-                          _FilterChipPill(
-                            label: 'Groups',
-                            selected: _selectedFilter == 'Groups',
-                            onTap: () => setState(() => _selectedFilter = 'Groups'),
-                          ),
-                          SizedBox(width: 10),
-                          _FilterChipPill(
-                            label: 'Category',
-                            selected: _selectedFilter == 'Category',
-                            onTap: () => setState(() => _selectedFilter = 'Category'),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    SizedBox(height: 12.h),
 
                     // -------- Section Title ----------
                     Padding(
@@ -706,83 +660,139 @@ class _DevicesScreenState extends State<DevicesScreen> {
                       15.w,
                       topInset + 10.h,
                       15.w,
-                      16.h,
+                      fixedChromeBottomPad,
                     ),
-                    child: SizedBox(
-                    height: headerRowHeight,
-                    child: Stack(
-                      alignment: Alignment.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: GlobalCircleIconBtn(
-                            child: Image.asset(
-                              'assets/aro.png',
-                              width: 16.w,
-                              height: 16.h,
-                            ),
-                            onTap: () {
-                              if (!widget.showBottomNav) {
-                                final shell =
-                                    CustomBottomNavBar.of(context);
-                                if (shell != null) {
-                                  shell.setSelectedIndex(2);
-                                  return;
-                                }
-                              }
-                              if (context.canPop()) {
-                                context.pop();
-                              } else {
-                                context.go('/home');
-                              }
-                            },
-                          ),
-                        ),
-                        Center(
-                          child: Text(
-                            'Devices',
-                            style: TextStyle(
-                              fontSize: 22.sp,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF111827),
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-                        ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                        SizedBox(
+                          height: headerRowHeight,
+                          child: Stack(
+                            alignment: Alignment.center,
                             children: [
-                              PressableCircleSurface(
-                                side: 36.w,
-                                useLiquidGlass: true,
-                                enableHaptic: false,
-                                onTap: () =>
-                                    _showEditDeviceBottomSheet(context),
-                                child: Icon(
-                                  Icons.more_horiz_rounded,
-                                  size: 22.sp,
-                                  color: const Color(0xFF111827),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: GlobalCircleIconBtn(
+                                  child: Image.asset(
+                                    'assets/aro.png',
+                                    width: 16.w,
+                                    height: 16.h,
+                                  ),
+                                  onTap: () {
+                                    if (!widget.showBottomNav) {
+                                      final shell =
+                                          CustomBottomNavBar.of(context);
+                                      if (shell != null) {
+                                        shell.setSelectedIndex(2);
+                                        return;
+                                      }
+                                    }
+                                    if (context.canPop()) {
+                                      context.pop();
+                                    } else {
+                                      context.go('/home');
+                                    }
+                                  },
                                 ),
                               ),
-                              SizedBox(width: 12.w),
-                              GlobalCircleIconBtn(
-                                color: const Color(0xFF111827),
-                                onTap: () =>
-                                    _showAssignCategoryPopup(context),
-                                child: Icon(
-                                  Icons.add_rounded,
-                                  size: 23.sp,
-                                  color: Colors.white,
+                              Center(
+                                child: Text(
+                                  'Devices',
+                                  style: TextStyle(
+                                    fontSize: 22.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF111827),
+                                    fontFamily: 'Inter',
+                                  ),
+                                ),
+                              ),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    PressableCircleSurface(
+                                      side: 36.w,
+                                      useLiquidGlass: true,
+                                      enableHaptic: false,
+                                      onTap: () =>
+                                          _showEditDeviceBottomSheet(context),
+                                      child: Icon(
+                                        Icons.more_horiz_rounded,
+                                        size: 22.sp,
+                                        color: const Color(0xFF111827),
+                                      ),
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    GlobalCircleIconBtn(
+                                      color: const Color(0xFF111827),
+                                      onTap: () =>
+                                          _showAssignCategoryPopup(context),
+                                      child: Icon(
+                                        Icons.add_rounded,
+                                        size: 23.sp,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
                         ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10.h),
+                          child: _SearchBar(),
+                        ),
+                        SizedBox(
+                          height: 40.h,
+                          child: ListView(
+                            scrollDirection: Axis.horizontal,
+                            padding: EdgeInsets.symmetric(horizontal: 0),
+                            children: [
+                              _FilterChipPill(
+                                label: 'All',
+                                selected: _selectedFilter == 'All',
+                                onTap: () =>
+                                    setState(() => _selectedFilter = 'All'),
+                              ),
+                              SizedBox(width: 10.w),
+                              _FilterChipPill(
+                                label: 'Favorites',
+                                selected: _selectedFilter == 'Favorites',
+                                onTap: () => setState(
+                                  () => _selectedFilter = 'Favorites',
+                                ),
+                              ),
+                              SizedBox(width: 10.w),
+                              _FilterChipPill(
+                                label: 'Smart',
+                                selected: _selectedFilter == 'Smart',
+                                onTap: () =>
+                                    setState(() => _selectedFilter = 'Smart'),
+                              ),
+                              SizedBox(width: 10.w),
+                              _FilterChipPill(
+                                label: 'Groups',
+                                selected: _selectedFilter == 'Groups',
+                                onTap: () =>
+                                    setState(() => _selectedFilter = 'Groups'),
+                              ),
+                              SizedBox(width: 10.w),
+                              _FilterChipPill(
+                                label: 'Category',
+                                selected: _selectedFilter == 'Category',
+                                onTap: () => setState(
+                                  () => _selectedFilter = 'Category',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
                       ],
                     ),
-                  ),
                   ),
                 ),
               ),

@@ -20,8 +20,6 @@ class NotificationsScreen extends StatefulWidget {
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   int _selectedNavIndex = 3; // Notifications is index 3
-  double _headerScrollOffset = 0;
-
   void _onNavItemTapped(int index) {
     final routes = [
       '/devices',
@@ -86,12 +84,60 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return _selectedFilter == title;
   }
 
+  Widget _buildFilterChipsRow() {
+    return SizedBox(
+      height: 32.h,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _filters.length,
+        separatorBuilder: (_, __) => SizedBox(width: 10.w),
+        itemBuilder: (context, index) {
+          final label = _filters[index];
+          final selected = _selectedFilter == label;
+          return GestureDetector(
+            onTap: () => setState(() => _selectedFilter = label),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: EdgeInsets.symmetric(horizontal: 14.w),
+              decoration: BoxDecoration(
+                color: selected ? _chipActiveBg : Colors.white,
+                borderRadius: BorderRadius.circular(26.r),
+                border: Border.all(
+                  color: selected
+                      ? _chipActiveBg.withOpacity(0.72)
+                      : _chipInactiveBorder.withOpacity(0.72),
+                  width: 1.w,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w400,
+                  color: _textPrimary,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.viewPaddingOf(context).top;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    final headerChrome = 56.h;
-    final scrollTopPadding = topInset + headerChrome + 10.h;
+    final double headerRowHeight = 36.h;
+    final double fixedChromeBottomPad = 12.h;
+    final double stickyFiltersHeight = 10.h + 32.h;
+    final scrollTopPadding = topInset +
+        10.h +
+        headerRowHeight +
+        stickyFiltersHeight +
+        fixedChromeBottomPad;
     // [HomeScreen] and similar shells already provide [CustomBottomNavBar]; avoid
     // a second bottom bar when this screen is embedded with showBottomNav: true.
     final inMainShell = CustomBottomNavBar.of(context) != null;
@@ -124,13 +170,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ),
               Positioned.fill(
-                child: listenInnerScreenScroll(
-                  onScrollOffset: (px) => updateInnerScreenHeaderScrollOffset(
-                    current: _headerScrollOffset,
-                    next: px,
-                    apply: () => setState(() => _headerScrollOffset = px),
-                  ),
-                  child: ListView(
+                child: ListView(
                   padding: EdgeInsets.fromLTRB(
                     18.w,
                     scrollTopPadding,
@@ -138,46 +178,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     scrollBottomPad,
                   ),
                   children: [
-                    SizedBox(
-                      height: 32.h,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _filters.length,
-                        separatorBuilder: (_, __) => SizedBox(width: 10.w),
-                        itemBuilder: (context, index) {
-                          final label = _filters[index];
-                          final selected = _selectedFilter == label;
-                          return GestureDetector(
-                            onTap: () =>
-                                setState(() => _selectedFilter = label),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: EdgeInsets.symmetric(horizontal: 14.w),
-                              decoration: BoxDecoration(
-                                color: selected ? _chipActiveBg : Colors.white,
-                                borderRadius: BorderRadius.circular(26.r),
-                                border: Border.all(
-                                  color: selected
-                                      ? _chipActiveBg.withOpacity(0.72)
-                                      : _chipInactiveBorder.withOpacity(0.72),
-                                  width: 1.w,
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w400,
-                                  color: _textPrimary,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
                     if (_showSection('Errors')) ...[
                       SizedBox(height: 10.h,), 
                       _SectionHeader(
@@ -240,60 +240,70 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ],
                   ],
                 ),
-                ),
               ),
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                child: LiquidGlassInnerScreenHeader(
-                  backgroundColor: _screenBg,
-                  scrollOffset: _headerScrollOffset,
-                  padding: EdgeInsets.fromLTRB(
-                    15.w,
-                    topInset + 10.h,
-                    15.w,
-                    8.h,
-                  ),
-                  child: SizedBox(
-                    height: 36.h,
-                    child: Stack(
-                      alignment: Alignment.center,
+                child: LiquidGlass(
+                  linearFade: true,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      15.w,
+                      topInset + 10.h,
+                      15.w,
+                      fixedChromeBottomPad,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: GlobalCircleIconBtn(
-                            color: const Color(0xFFF3F4F6),
-                            child: Image.asset(
-                              'assets/aro.png',
-                              width: 16.w,
-                              height: 16.h,
-                            ),
-                            onTap: () {
-                              final shell = CustomBottomNavBar.of(
-                                context,
-                              );
-                              if (shell != null) {
-                                shell.setSelectedIndex(2);
-                                return;
-                              }
-                              if (context.canPop()) {
-                                context.pop();
-                              } else {
-                                context.go('/home');
-                              }
-                            },
+                        SizedBox(
+                          height: headerRowHeight,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: GlobalCircleIconBtn(
+                                  child: Image.asset(
+                                    'assets/aro.png',
+                                    width: 16.w,
+                                    height: 16.h,
+                                  ),
+                                  onTap: () {
+                                    final shell = CustomBottomNavBar.of(
+                                      context,
+                                    );
+                                    if (shell != null) {
+                                      shell.setSelectedIndex(2);
+                                      return;
+                                    }
+                                    if (context.canPop()) {
+                                      context.pop();
+                                    } else {
+                                      context.go('/home');
+                                    }
+                                  },
+                                ),
+                              ),
+                              Text(
+                                'Notifications',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 22.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: _textPrimary,
+                                  height: 1.2,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          'Notifications',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 22.sp,
-                            fontWeight: FontWeight.w600,
-                            color: _textPrimary,
-                            height: 1.2,
-                          ),
+                        SizedBox(height: 10.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 3.w),
+                          child: _buildFilterChipsRow(),
                         ),
                       ],
                     ),

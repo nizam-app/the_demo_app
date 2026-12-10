@@ -28,7 +28,6 @@ class _CoreScreenState extends State<CoreScreen> {
   static const Color _dhcpGreen = Color(0xFF53DB6C);
 
   bool _dhcpEnabled = true;
-  double _headerScrollOffset = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -58,13 +57,7 @@ class _CoreScreenState extends State<CoreScreen> {
                 ),
               ),
               Positioned.fill(
-                child: listenInnerScreenScroll(
-                  onScrollOffset: (px) => updateInnerScreenHeaderScrollOffset(
-                    current: _headerScrollOffset,
-                    next: px,
-                    apply: () => setState(() => _headerScrollOffset = px),
-                  ),
-                  child: SingleChildScrollView(
+                child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
                     16.w,
                     scrollTopPadding,
@@ -178,22 +171,22 @@ class _CoreScreenState extends State<CoreScreen> {
                     ],
                   ),
                 ),
-                ),
               ),
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                child: LiquidGlassInnerScreenHeader(
-                  backgroundColor: _screenBg,
-                  scrollOffset: _headerScrollOffset,
-                  padding: EdgeInsets.fromLTRB(
-                    15.w,
-                    topInset + 10.h,
-                    15.w,
-                    8.h,
+                child: LiquidGlass(
+                  linearFade: true,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      15.w,
+                      topInset + 10.h,
+                      15.w,
+                      16.h,
+                    ),
+                    child: _buildAppBar(context),
                   ),
-                  child: _buildAppBar(context),
                 ),
               ),
             ],
@@ -212,7 +205,6 @@ class _CoreScreenState extends State<CoreScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: GlobalCircleIconBtn(
-              color: const Color(0xFFF3F4F6),
               child: Image.asset('assets/aro.png', width: 16.w, height: 16.h),
               onTap: () {
                 if (Navigator.of(context).canPop()) {
@@ -235,8 +227,7 @@ class _CoreScreenState extends State<CoreScreen> {
           Align(
             alignment: Alignment.centerRight,
             child: GlobalCircleIconBtn(
-              color: const Color(0xFFF3F4F6),
-              child: Icon(Icons.more_horiz_rounded, color: Colors.black),
+              icon: Icons.more_horiz_rounded,
               onTap: () {},
             ),
           ),

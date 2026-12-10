@@ -402,6 +402,7 @@ class LiquidGlassFloatingTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Shell footer sits in a [Stack] at bottom: 0 — apply safe-area inset here.
+    final Brightness brightness = Theme.of(context).brightness;
     final borderRadius = BorderRadius.circular(999.r);
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -413,10 +414,11 @@ class LiquidGlassFloatingTabBar extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: borderRadius,
-          boxShadow: LiquidGlass.floatingPillShadow(),
+          boxShadow: LiquidGlass.floatingPillShadow(brightness: brightness),
         ),
         child: LiquidGlass.floatingTabBar(
           borderRadius: borderRadius,
+          brightness: brightness,
           child: SizedBox(
             height: kFloatingGlassTabBarHeight,
             child: LayoutBuilder(
@@ -439,7 +441,9 @@ class LiquidGlassFloatingTabBar extends StatelessWidget {
                       height: capsuleHeight,
                       child: DecoratedBox(
                         decoration: LiquidGlass
-                            .floatingTabBarSelectionDecoration()
+                            .floatingTabBarSelectionDecoration(
+                              brightness: brightness,
+                            )
                             .copyWith(borderRadius: borderRadius),
                       ),
                     ),
@@ -495,6 +499,7 @@ class BottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color iconTint = LiquidGlass.chromeIconColor(context);
     final Widget icon = Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.center,
@@ -503,7 +508,7 @@ class BottomNavItem extends StatelessWidget {
           imagePath,
           width: 26.sp,
           height: 26.sp,
-          color: const Color(0xFF111827),
+          color: iconTint,
         ),
         if (showBadge)
           Positioned(
@@ -546,7 +551,7 @@ class BottomNavItem extends StatelessWidget {
             fontFamily: 'Inter',
             fontSize: 9.sp,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF111827),
+            color: iconTint,
           ),
         ),
       ],

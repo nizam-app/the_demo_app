@@ -57,8 +57,6 @@ class AnalyticsScreen extends ConsumerStatefulWidget {
 class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
   String _selectedAnalyticsCategory = 'Shading';
   final GlobalKey _categoriesMenuAnchorKey = GlobalKey();
-  double _headerScrollOffset = 0;
-
   Future<void> _openCategoryDropdown({
     required double menuOuterW,
     required double menuPadH,
@@ -226,8 +224,14 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
 
     final topInset = MediaQuery.viewPaddingOf(context).top;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    final headerChrome = 56.h;
-    final scrollTopPadding = topInset + headerChrome + 10.h;
+    final double headerRowHeight = 32.w;
+    final double fixedChromeBottomPad = 12.h;
+    final double stickyPeriodHeight = 20.h + 40.h;
+    final scrollTopPadding = topInset +
+        10.h +
+        headerRowHeight +
+        stickyPeriodHeight +
+        fixedChromeBottomPad;
     final scrollBottomPad =
         30.h + bottomInset + (widget.showBottomNav ? 18.h + 72.h : 0);
 
@@ -257,13 +261,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                 ),
               ),
               Positioned.fill(
-                child: listenInnerScreenScroll(
-                  onScrollOffset: (px) => updateInnerScreenHeaderScrollOffset(
-                    current: _headerScrollOffset,
-                    next: px,
-                    apply: () => setState(() => _headerScrollOffset = px),
-                  ),
-                  child: SingleChildScrollView(
+                child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
                     15.w,
                     scrollTopPadding,
@@ -273,17 +271,6 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Center(
-                        child: _PeriodSegmentedControl(
-                          selected: period,
-                          onChanged: (p) =>
-                              ref
-                                      .read(_analyticsPeriodProvider.notifier)
-                                      .state =
-                                  p,
-                        ),
-                      ),
-                      SizedBox(height: 20.h),
                       Text(
                         'Activity',
                         style: TextStyle(
@@ -370,7 +357,6 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                     ],
                   ),
                 ),
-                ),
               ),
               if (widget.showBottomNav)
                 Positioned(
@@ -388,56 +374,70 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                 top: 0,
                 left: 0,
                 right: 0,
-                child: LiquidGlassInnerScreenHeader(
-                  backgroundColor: _AnalyticsColors.pageBg,
-                  scrollOffset: _headerScrollOffset,
-                  padding: EdgeInsets.fromLTRB(
-                    15.w,
-                    topInset + 10.h,
-                    15.w,
-                    8.h,
-                  ),
-                  child: SizedBox(
-                    height: 32.w,
-                    child: Stack(
-                      alignment: Alignment.center,
+                child: LiquidGlass(
+                  linearFade: true,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      15.w,
+                      topInset + 10.h,
+                      15.w,
+                      fixedChromeBottomPad,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: GlobalCircleIconBtn(
-                            color: _AnalyticsColors.cardBg,
-                            child: Image.asset(
-                              'assets/aro.png',
-                              width: 16.w,
-                              height: 16.h,
-                            ),
-                            onTap: () {
-                              if (!widget.showBottomNav) {
-                                final shell = CustomBottomNavBar.of(
-                                  context,
-                                );
-                                if (shell != null) {
-                                  shell.setSelectedIndex(2);
-                                  return;
-                                }
-                              }
-                              if (context.canPop()) {
-                                context.pop();
-                              } else {
-                                context.go('/home');
-                              }
-                            },
+                        SizedBox(
+                          height: headerRowHeight,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: GlobalCircleIconBtn(
+                                  child: Image.asset(
+                                    'assets/aro.png',
+                                    width: 16.w,
+                                    height: 16.h,
+                                  ),
+                                  onTap: () {
+                                    if (!widget.showBottomNav) {
+                                      final shell = CustomBottomNavBar.of(
+                                        context,
+                                      );
+                                      if (shell != null) {
+                                        shell.setSelectedIndex(2);
+                                        return;
+                                      }
+                                    }
+                                    if (context.canPop()) {
+                                      context.pop();
+                                    } else {
+                                      context.go('/home');
+                                    }
+                                  },
+                                ),
+                              ),
+                              Center(
+                                child: Text(
+                                  'Analytics',
+                                  style: TextStyle(
+                                    fontSize: 22.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: _AnalyticsColors.title,
+                                    fontFamily: 'Inter',
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
+                        SizedBox(height: 20.h),
                         Center(
-                          child: Text(
-                            'Analytics',
-                            style: TextStyle(
-                              fontSize: 22.sp,
-                              fontWeight: FontWeight.w600,
-                              color: _AnalyticsColors.title,
-                              fontFamily: 'Inter',
-                            ),
+                          child: _PeriodSegmentedControl(
+                            selected: period,
+                            onChanged: (p) => ref
+                                .read(_analyticsPeriodProvider.notifier)
+                                .state = p,
                           ),
                         ),
                       ],

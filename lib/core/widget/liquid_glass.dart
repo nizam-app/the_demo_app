@@ -64,20 +64,40 @@ class LiquidGlass extends StatelessWidget {
   /// Backdrop strength for header circular controls (iOS Liquid Glass).
   static const double circleButtonBlurSigma = 20;
 
-  /// Frosted circular control (header menu / edit / add on dashboard).
-  static BoxDecoration circleButtonDecoration({bool pressed = false}) {
+  /// Frosted circular control (header back / more / edit).
+  static BoxDecoration circleButtonDecoration({
+    bool pressed = false,
+    Brightness brightness = Brightness.light,
+  }) {
+    if (brightness == Brightness.dark) {
+      return BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF3A3A3C).withValues(alpha: pressed ? 0.88 : 0.72),
+            const Color(0xFF1C1C1E).withValues(alpha: pressed ? 0.78 : 0.58),
+          ],
+        ),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: Colors.white.withValues(alpha: pressed ? 0.14 : 0.22),
+          width: 0.75,
+        ),
+      );
+    }
     return BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Colors.white.withValues(alpha: pressed ? 0.82 : 0.72),
-          Colors.white.withValues(alpha: pressed ? 0.58 : 0.42),
+          Colors.white.withValues(alpha: pressed ? 0.88 : 0.78),
+          Colors.white.withValues(alpha: pressed ? 0.62 : 0.46),
         ],
       ),
       shape: BoxShape.circle,
       border: Border.all(
-        color: Colors.white.withValues(alpha: 0.78),
+        color: Colors.white.withValues(alpha: 0.82),
         width: 0.85,
       ),
     );
@@ -89,11 +109,12 @@ class LiquidGlass extends StatelessWidget {
     required Widget child,
     double sigma = circleButtonBlurSigma,
     bool pressed = false,
+    Brightness brightness = Brightness.light,
   }) {
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        boxShadow: floatingPillShadow(),
+        boxShadow: floatingPillShadow(brightness: brightness),
       ),
       child: ClipOval(
         child: BackdropFilter(
@@ -101,7 +122,10 @@ class LiquidGlass extends StatelessWidget {
           child: Container(
             width: size,
             height: size,
-            decoration: circleButtonDecoration(pressed: pressed),
+            decoration: circleButtonDecoration(
+              pressed: pressed,
+              brightness: brightness,
+            ),
             alignment: Alignment.center,
             child: child,
           ),
@@ -132,32 +156,77 @@ class LiquidGlass extends StatelessWidget {
   /// Backdrop strength for the floating footer tab bar (iOS Liquid Glass).
   static const double floatingTabBarBlurSigma = 36;
 
-  /// Floating footer tab bar — clearer Liquid Glass wash (more transparent).
-  static BoxDecoration floatingTabBarDecoration() {
+  /// Floating footer tab bar — iOS Liquid Glass pill (light / dark).
+  static BoxDecoration floatingTabBarDecoration({
+    Brightness brightness = Brightness.light,
+  }) {
+    if (brightness == Brightness.dark) {
+      return BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF3A3A3C).withValues(alpha: 0.72),
+            const Color(0xFF1C1C1E).withValues(alpha: 0.55),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.14),
+          width: 0.65,
+        ),
+      );
+    }
     return BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Colors.white.withValues(alpha: 0.11),
-          Colors.white.withValues(alpha: 0.03),
+          Colors.white.withValues(alpha: 0.72),
+          Colors.white.withValues(alpha: 0.42),
         ],
       ),
       borderRadius: BorderRadius.circular(999),
       border: Border.all(
-        color: Colors.white.withValues(alpha: 0.18),
-        width: 0.55,
+        color: Colors.white.withValues(alpha: 0.55),
+        width: 0.65,
       ),
     );
   }
 
-  /// Selected tab capsule — ultra soft grey (visible on frosted white bar).
-  static BoxDecoration floatingTabBarSelectionDecoration() {
+  /// Selected tab capsule on the floating bar.
+  static BoxDecoration floatingTabBarSelectionDecoration({
+    Brightness brightness = Brightness.light,
+  }) {
+    if (brightness == Brightness.dark) {
+      return BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.2),
+            Colors.white.withValues(alpha: 0.1),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.1),
+          width: 0.5,
+        ),
+      );
+    }
     return BoxDecoration(
-      color: const Color(0xFF111827).withValues(alpha: 0.09),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          const Color(0xFF111827).withValues(alpha: 0.1),
+          const Color(0xFF111827).withValues(alpha: 0.05),
+        ],
+      ),
       borderRadius: BorderRadius.circular(999),
       border: Border.all(
-        color: const Color(0xFF111827).withValues(alpha: 0.04),
+        color: const Color(0xFF111827).withValues(alpha: 0.06),
         width: 0.5,
       ),
     );
@@ -168,29 +237,86 @@ class LiquidGlass extends StatelessWidget {
     required Widget child,
     BorderRadius borderRadius = BorderRadius.zero,
     double sigma = floatingTabBarBlurSigma,
+    Brightness brightness = Brightness.light,
   }) {
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: DecoratedBox(
-          decoration:
-              floatingTabBarDecoration().copyWith(borderRadius: borderRadius),
-          child: child,
+          decoration: floatingTabBarDecoration(brightness: brightness)
+              .copyWith(borderRadius: borderRadius),
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              child,
+              Positioned(
+                top: 0,
+                left: 14,
+                right: 14,
+                child: IgnorePointer(
+                  child: Container(
+                    height: 1,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.white.withValues(alpha: 0),
+                          Colors.white.withValues(
+                            alpha: brightness == Brightness.dark ? 0.2 : 0.5,
+                          ),
+                          Colors.white.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  /// Soft drop shadow for a floating glass pill (tab bar, FAB host).
-  static List<BoxShadow> floatingPillShadow() {
+  /// Soft drop shadow for a floating glass pill (tab bar, header buttons).
+  static List<BoxShadow> floatingPillShadow({
+    Brightness brightness = Brightness.light,
+  }) {
+    if (brightness == Brightness.dark) {
+      return [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.5),
+          blurRadius: 28,
+          offset: const Offset(0, 10),
+          spreadRadius: -4,
+        ),
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.28),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
+      ];
+    }
     return [
       BoxShadow(
-        color: const Color(0xFF111827).withValues(alpha: 0.08),
-        blurRadius: 22,
-        offset: const Offset(0, 8),
+        color: const Color(0xFF111827).withValues(alpha: 0.12),
+        blurRadius: 28,
+        offset: const Offset(0, 10),
+        spreadRadius: -4,
+      ),
+      BoxShadow(
+        color: const Color(0xFF111827).withValues(alpha: 0.06),
+        blurRadius: 8,
+        offset: const Offset(0, 2),
       ),
     ];
+  }
+
+  /// Icon tint for controls sitting on Liquid Glass chrome.
+  static Color chromeIconColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : const Color(0xFF111827);
   }
 
   /// Backdrop blur wrapper; caller supplies size/decoration on [child].
