@@ -35,7 +35,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   static const _screenBg = Color(0xFFF3F4F6);
-  double _headerScrollOffset = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -63,30 +62,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
             fit: StackFit.expand,
             children: [
               Positioned.fill(
-                child: listenInnerScreenScroll(
-                  onScrollOffset: (px) => updateInnerScreenHeaderScrollOffset(
-                    current: _headerScrollOffset,
-                    next: px,
-                    apply: () => setState(() => _headerScrollOffset = px),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: scrollTopPadding,
+                    bottom: scrollBottomPad,
                   ),
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.only(
-                      top: scrollTopPadding,
-                      bottom: scrollBottomPad,
-                    ),
-                    child: Column(
-                      children: [
-                        SizedBox(height: 16.h),
-                        _buildAccountCard(context),
-                        SizedBox(height: 30.h),
-                        _buildGeneralSettingsCard(context),
-                        SizedBox(height: 30.h),
-                        _buildAssistanceCard(),
-                        SizedBox(height: 30.h),
-                        _buildSignOutCard(context),
-                        SizedBox(height: 200.h),
-                      ],
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: 16.h),
+                      _buildAccountCard(context),
+                      SizedBox(height: 30.h),
+                      _buildGeneralSettingsCard(context),
+                      SizedBox(height: 30.h),
+                      _buildAssistanceCard(),
+                      SizedBox(height: 30.h),
+                      _buildSignOutCard(context),
+                    ],
                   ),
                 ),
               ),
@@ -96,7 +88,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 right: 0,
                 child: LiquidGlassInnerScreenHeader(
                   backgroundColor: _screenBg,
-                  scrollOffset: _headerScrollOffset,
+                  scrollOffset: 0,
                   padding: EdgeInsets.fromLTRB(
                     15.w,
                     topInset + 10.h,
