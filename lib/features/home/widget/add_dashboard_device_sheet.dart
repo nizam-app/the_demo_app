@@ -12,7 +12,7 @@ class DashboardAddDeviceOption {
     this.iconWidget,
     this.subText,
   });
-
+//.ioppiou adfadf
   final String id;
   final String title;
   final String imagePath;
